@@ -1,16 +1,21 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
-from io import BytesIO  # <-- needed for in-memory Excel
+from io import BytesIO
 
 st.title("Order Processing App")
 
-st.write("Upload your Excel file to process the orders.")
+st.write("Upload your Excel or CSV file to process the orders.")
 
-uploaded_file = st.file_uploader("Choose an Excel file", type=["xlsx"])
+# Accept both Excel and CSV
+uploaded_file = st.file_uploader("Choose a file", type=["xlsx", "csv"])
 
 if uploaded_file is not None:
-    data = pd.read_excel(uploaded_file)
+    # Check file type and read accordingly
+    if uploaded_file.name.endswith(".csv"):
+        data = pd.read_csv(uploaded_file)
+    else:
+        data = pd.read_excel(uploaded_file)
     
     # Ensure phone_number is string
     data.phone_number = data.phone_number.astype(str)
@@ -72,7 +77,8 @@ if uploaded_file is not None:
         (data['Eye Serum Count'] > '0') * (data['Eye Serum Count'].astype(str) + " سيرم عين ") +
         (data['Sunscreen Count'] > '0') * (data['Sunscreen Count'].astype(str) + " صان اسكرين ")
     )
-    data['Face Serum Count']=data["Final Order"]
+    data['Face Serum Count'] = data["Final Order"]
+    
     st.write("Processed Data:")
     st.dataframe(data)
 
